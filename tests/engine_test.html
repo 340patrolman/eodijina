@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>어디지나 엔진 시험</title>
+<script src="../js/engine.js"></script></head>
+<body><pre id="out">running</pre>
+<script>
+(function () {
+  var E = window.Eodi, res = [], pass = 0;
+  function ok(name, cond, info) { res.push((cond ? 'PASS ' : 'FAIL ') + name + (cond ? '' : '  ' + (info || ''))); if (cond) pass++; }
+  function near(a, b, tol) { return Math.abs(a - b) <= tol; }
+  var O = { lat: 37.5, lon: 127.0 };
+  function at(brg, m, from) { return E.destination(from || O, brg, m); }
+
+  // 1. 기본 거리·방위 (정답 = 정의식: 위도 1도 = 2πR/360 = 111195.08 m)
+  ok('위도 1도 거리', near(E.distance({lat:0,lon:0},{lat:1,lon:0}), 111195.08, 0.5), E.distance({lat:0,lon:0},{lat:1,lon:0}));
+  ok('정동 방위 90', near(E.bearing({lat:0,lon:0},{lat:0,lon:1}), 90, 1e-9));
+  var d = at(37, 12345); ok('destination 왕복 거리', near(E.distance(O, d), 12345, 0.01)); ok('destination 왕복 방위', near(E.bearing(O, d), 37, 1e-6));
+
+  // 2. 북쪽으로 갈 때 좌·우·앞·뒤
+  function sideOf(course, poi) { return E.side(E.trackOffsets(O, course, poi).rel); }
+  ok('북행 · 동쪽 = 오른쪽', sideOf(0, at(90, 1000)) === 'R');
+  ok('북행 · 서쪽 = 왼쪽', sideOf(0, at(270, 1000)) === 'L');
+  ok('북행 · 북쪽 = 앞', sideOf(0, at(0, 1000)) === 'F');
+  ok('북행 · 남쪽 = 뒤', sideOf(0, at(180, 1000)) === 'B');
+  ok('남행 · 동쪽 = 왼쪽', sideOf(180, at(90, 1000)) === 'L');
+
+  // 3. 0/360 넘김
+  ok('350° 진행 · 방위 80 = 오른쪽', sideOf(350, at(80, 1000)) === 'R');
+  ok('350° 진행 · 방위 260 = 왼쪽', sideOf(350, at(260, 1000)) === 'L');
+  ok('10° 진행 · 방위 0 = 앞(±15)', sideOf(10, at(0, 1000)) === 'F');
+  ok('10° 진행 · 방위 350 = 왼쪽(경계 밖 20°)', sideOf(10, at(350, 1000)) === 'L');
+
+  // 4. 날짜변경선 넘김
+  var A = { lat: 0, lon: 179.99 };
+  ok('날짜변경선 · 동쪽 대상 = 앞', E.side(E.trackOffsets(A, 90, { lat: 0, lon: -179.98 }).rel) === 'F');
+
+  // 5. 진행 방향 추적 — 100 m 씩 동쪽으로, 그다음 제자리 흔들림 3 m
+  var T = new E.CourseTracker(30), p = O, t = 0, st;
+  for (var i = 0; i < 5; i++) { p = at(90, 100, p); t += 5000; st = T.update({ lat: p.lat, lon: p.lon, t: t }); }
+  ok('동행 방향 ≈ 90', near(st.course, 90, 0.1), st.course);
+  ok('속도 = 20 m/s', near(st.speed, 20, 0.01), st.speed);
+  var j = at(200, 3, p); st = T.update({ lat: j.lat, lon: j.lon, t: t + 1000 });
+  ok('멈춤 흔들림에 방향 유지', near(st.course, 90, 0.1), st.course);
+
+  // 6. 곧 지나감 — 북으로 20 m/s, 2000 m 앞 · 500 m 오른쪽 대상(상대각 14° → 지금은 「앞」, 지나갈 쪽은 오른쪽)
+  var poi = { id: 'x', name: 'x', size: 'big' }; var q = at(90, 500, at(0, 2000)); poi.lat = q.lat; poi.lon = q.lon;
+  var r = E.classify(O, 0, 20, [poi], { mode: 'car' }), it = r.F[0];
+  ok('앞 대상 = 앞 목록 · 지나갈 쪽 오른쪽', r.F.length === 1 && it.upSide === 'R', JSON.stringify(r.F));
+  ok('앞 거리 ≈ 2000', it && near(it.along, 2000, 2), it && it.along);
+  ok('옆 거리 ≈ 500', it && near(it.cross, 500, 2), it && it.cross);
+  ok('ETA ≈ 100 s', it && near(it.eta, 100, 0.2), it && it.eta);
+  var q2 = at(270, 500, at(0, 800)), w = { id: 'w', size: 'big', lat: q2.lat, lon: q2.lon };
+  var r2 = E.classify(O, 0, 20, [w], { mode: 'car' });
+  ok('800 m 앞 · 500 m 왼쪽 = 왼쪽 목록', r2.L.length === 1 && r2.L[0].upSide === 'L');
+
+  // 7. 보이는 거리
+  ok('수평선 10 km 고도 = 357.0 km', near(E.horizonKm(10000), 3.57 * 100, 1e-9));
+  var small3 = { id: 's', size: 'small' }; var s3 = at(90, 3000); small3.lat = s3.lat; small3.lon = s3.lon;
+  ok('차 · 작은 대상 3 km = 안 보임', E.classify(O, 0, 10, [small3], { mode: 'car' }).R.length === 0);
+  var big200 = { id: 'b2', size: 'big' }, big380 = { id: 'b3', size: 'big' };
+  var b2 = at(90, 200000), b3 = at(90, 380000); big200.lat = b2.lat; big200.lon = b2.lon; big380.lat = b3.lat; big380.lon = b3.lon;
+  var rp = E.classify(O, 0, 250, [big200, big380], { mode: 'plane', altM: 10000 });
+  ok('비행기 10 km · 큰 대상 200 km = 보임', rp.R.some(function (x) { return x.poi.id === 'b2'; }));
+  ok('비행기 10 km · 큰 대상 380 km(수평선 밖) = 안 보임', !rp.R.some(function (x) { return x.poi.id === 'b3'; }));
+  ok('지상 비행기 모드 = 수평선 0', E.visibleKm('plane', 'big', 0) === 0);
+
+  // 8. 창가 추천 — 북으로 곧은 길, 동쪽 셋 · 서쪽 둘
+  var route = []; for (var k = 0; k <= 10; k++) route.push(at(0, k * 1000));
+  var ps = []; [1, 3, 5].forEach(function (k, n) { var z = at(90, 800, at(0, k * 1000)); ps.push({ id: 'e' + n, size: 'mid', lat: z.lat, lon: z.lon }); });
+  [2, 7].forEach(function (k, n) { var z = at(270, 800, at(0, k * 1000)); ps.push({ id: 'w' + n, size: 'mid', lat: z.lat, lon: z.lon }); });
+  var tal = E.sideTally(route, ps, { mode: 'train' });
+  ok('창가 추천 = 오른쪽(3:2)', tal.R === 3 && tal.L === 2 && tal.pick === 'R', JSON.stringify(tal));
+
+  var total = res.length;
+  document.getElementById('out').textContent = 'RESULT ' + pass + '/' + total + '\n' + res.join('\n');
+})();
+</script></body></html>
