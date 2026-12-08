@@ -1,0 +1,13 @@
+{
+  "name": "어디지나",
+  "short_name": "어디지나",
+  "description": "이동 중 왼쪽·오른쪽 창밖에 무엇이 있는지 알려 줍니다",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10151c",
+  "theme_color": "#10151c",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
