@@ -5,7 +5,7 @@
   function apply(t) {
     document.documentElement.setAttribute('data-theme', t);
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', t === 'light' ? '#f4f6f9' : '#10151c');
+    if (m) m.setAttribute('content', t === 'light' ? '#dfe8f3' : '#13203a');
   }
   apply(get());
   window.EodiTheme = {
