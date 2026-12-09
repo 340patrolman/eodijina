@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+<meta name="theme-color" content="#10151c">
+<title>어디지나</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">어디지나 <span class="ver" id="ver"></span></div>
+  <select id="mode" aria-label="탈것">
+    <option value="car">🚗 차</option>
+    <option value="bus">🚌 버스</option>
+    <option value="train" selected>🚄 기차</option>
+    <option value="plane">✈️ 비행기</option>
+  </select>
+  <button id="go" class="btn primary">시작</button>
+</header>
+
+<div class="status" id="status">멈춤 · 「시작」을 누르면 GPS 로 진행 방향을 잡습니다</div>
+
+<main>
+  <section class="sides">
+    <div class="side" id="colL"><h2>◀ 왼쪽 창</h2><ol id="listL" class="list"></ol></div>
+    <div class="side" id="colR"><h2>오른쪽 창 ▶</h2><ol id="listR" class="list"></ol></div>
+  </section>
+
+  <section class="soon">
+    <h2>곧 지나감</h2>
+    <ol id="listF" class="list"></ol>
+  </section>
+
+  <section class="mapbox">
+    <canvas id="map" width="600" height="600" aria-label="진행 방향을 위로 한 선 지도"></canvas>
+    <div class="legend"><span class="dotL"></span>왼쪽 <span class="dotR"></span>오른쪽 · 위 = 진행 방향 · 원 = 보이는 거리</div>
+  </section>
+
+  <section class="tools">
+    <h2>자료·기록</h2>
+    <div class="row">
+      <button id="addHere" class="btn">📍 지금 자리를 점으로</button>
+      <button id="addText" class="btn">✏️ 좌표로 점 넣기</button>
+    </div>
+    <div class="row">
+      <button id="recBtn" class="btn">⏺ 궤적 기록 켜기</button>
+      <button id="saveTrack" class="btn">💾 궤적 내려받기</button>
+      <label class="btn file">📂 궤적 다시 돌리기<input type="file" id="loadTrack" accept=".json,application/json"></label>
+    </div>
+    <div class="row">
+      <button id="demo" class="btn">🧪 시험 주행(가짜 자료)</button>
+      <button id="clearMine" class="btn warn">내 점 모두 지우기</button>
+    </div>
+    <p class="note" id="counts"></p>
+    <p class="note">위치·궤적·내 점은 이 기기 안에만 저장됩니다. 이 화면은 통신을 하지 않습니다.</p>
+  </section>
+</main>
+
+<dialog id="detail">
+  <h3 id="dTitle"></h3>
+  <p id="dMeta" class="note"></p>
+  <p id="dStory"></p>
+  <details id="dMoreBox"><summary>더보기</summary><p id="dMore"></p></details>
+  <p id="dSrc" class="note"></p>
+  <form method="dialog"><button class="btn">닫기</button></form>
+</dialog>
+
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
