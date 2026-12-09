@@ -272,8 +272,30 @@
   $('setBtn').addEventListener('click', function () {
     $('appUrl').textContent = APP_URL; $('setVer').textContent = '어디지나 ' + VERSION;
     if (!(window.EodiQR && EodiQR.draw($('qr'), APP_URL, 232))) $('appUrl').textContent = APP_URL + ' (QR 을 그리지 못했습니다)';
-    $('shareUrl').hidden = !navigator.share; themeUi(); $('settings').showModal();
+    $('shareUrl').hidden = !navigator.share; themeUi(); instUi(); $('settings').showModal();
     EodiJournal.counts().then(function (c) { $('setRec').textContent = '사진 ' + c.shots + '장 · 지나간 이야기 ' + c.passes + '곳 — 이 기기에만 있습니다.'; });
+  });
+  // ── 앱으로 설치(안드로이드·PC = 설치 창 · 아이폰 = 홈 화면에 추가 안내) ──
+  var INST = { evt: null };
+  function osKind() {
+    var u = navigator.userAgent || '', iosLike = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
+    if (iosLike) return 'ios'; if (/Android/.test(u)) return 'android'; if (/Macintosh/.test(u)) return 'mac'; return 'pc';
+  }
+  function installed() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function instUi() {
+    var os = osKind();
+    [].forEach.call(document.querySelectorAll('#instHow .ip'), function (x) { x.classList.toggle('here', x.getAttribute('data-os') === os); });
+    $('instBtn').hidden = !INST.evt || installed();
+    $('instState').textContent = installed() ? '✔ 이미 앱으로 설치되어 열려 있습니다.'
+      : INST.evt ? '아래 단추 하나로 이 기기에 설치됩니다.'
+      : os === 'ios' ? '아이폰·아이패드는 사파리에서 「홈 화면에 추가」로 설치합니다.'
+      : '이 브라우저는 설치 단추를 주지 않았습니다. 아래 방법대로 하시거나, 크롬·엣지로 열어 주세요.';
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); INST.evt = e; instUi(); });
+  window.addEventListener('appinstalled', function () { INST.evt = null; instUi(); });
+  $('instBtn').addEventListener('click', function () {
+    if (!INST.evt) return; INST.evt.prompt();
+    INST.evt.userChoice.then(function () { INST.evt = null; instUi(); });
   });
   $('copyUrl').addEventListener('click', function () {
     var done = function () { $('copyUrl').textContent = '✔ 복사했습니다'; setTimeout(function () { $('copyUrl').textContent = '📋 주소 복사'; }, 2000); };

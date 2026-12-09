@@ -1,13 +1,20 @@
 {
+  "id": "./",
   "name": "어디지나",
   "short_name": "어디지나",
-  "description": "이동 중 왼쪽·오른쪽 창밖에 무엇이 있는지 알려 줍니다",
+  "description": "타고 가는 길의 왼쪽·오른쪽 창밖 — 그 땅의 지형과 역사, 그리고 내가 찍은 기록",
+  "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#0a0f1a",
   "theme_color": "#13203a",
+  "categories": ["travel", "education"],
   "icons": [
-    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

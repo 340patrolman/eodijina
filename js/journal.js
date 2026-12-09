@@ -129,6 +129,7 @@
     };
     tx('readwrite', function (st) { st.put(rec); }).then(function () {
       if (S.shots) S.shots.push(rec);
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
       close(); changed();
     }).catch(function () { alert('저장 공간이 모자라 남기지 못했습니다'); });
   }

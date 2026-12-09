@@ -8,6 +8,12 @@
 <title>어디지나</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="어디지나">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/app.css">
 <script src="js/theme.js"></script>
 </head>
@@ -127,6 +133,16 @@
     <button class="btn" type="button" data-theme-set="light">☀️ 낮</button>
     <button class="btn" type="button" data-theme-set="dark">🌙 밤</button>
   </div>
+  <h4>앱으로 설치</h4>
+  <p class="note" id="instState"></p>
+  <div class="row"><button id="instBtn" class="btn primary" type="button" hidden>📲 이 기기에 설치</button></div>
+  <div class="inst" id="instHow">
+    <div class="ip" data-os="android"><b>안드로이드</b> (크롬·삼성 인터넷)<span>「📲 이 기기에 설치」 단추(보일 때), 또는 메뉴 ⋮·≡ → 「앱 설치」·「홈 화면에 추가」</span></div>
+    <div class="ip" data-os="ios"><b>아이폰·아이패드</b> (사파리)<span>아래쪽 공유 단추 □↑ → 「홈 화면에 추가」 → 「추가」</span></div>
+    <div class="ip" data-os="pc"><b>PC·노트북</b> (크롬·엣지)<span>「📲 이 기기에 설치」 단추(보일 때), 또는 주소창 오른쪽 설치 표시 ⊕ → 「설치」</span></div>
+    <div class="ip" data-os="mac"><b>맥</b> (사파리 · 크롬)<span>사파리: 메뉴 「파일」 → 「Dock에 추가」 · 크롬: 주소창 오른쪽 설치 표시</span></div>
+  </div>
+  <p class="note">설치하면 통신 없이도 열리고, 사진·여정 기록이 지워지지 않게 기기에 붙잡아 둡니다.</p>
   <h4>내 기록</h4>
   <p class="note" id="setRec"></p>
   <div class="row"><button id="clearJournal" class="btn warn" type="button">사진·여정 모두 지우기</button></div>
