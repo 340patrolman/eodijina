@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
-<meta name="theme-color" content="#10151c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+<meta name="theme-color" content="#0a0f1a">
 <title>어디지나</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -13,7 +13,7 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand">어디지나 <span class="ver" id="ver"></span></div>
+  <div class="brand"><span class="mark" aria-hidden="true"></span>어디지나 <span class="ver" id="ver"></span></div>
   <select id="mode" aria-label="탈것">
     <option value="car">🚗 차</option>
     <option value="bus">🚌 버스</option>
@@ -28,23 +28,48 @@
 <div class="status" id="status">멈춤 · 「시작」을 누르면 GPS 로 진행 방향을 잡습니다</div>
 
 <main>
-  <section class="sides">
-    <div class="side" id="colL"><h2>◀ 왼쪽 창</h2><ol id="listL" class="list"></ol></div>
-    <div class="side" id="colR"><h2>오른쪽 창 ▶</h2><ol id="listR" class="list"></ol></div>
+  <section class="next" id="next" aria-live="polite">
+    <div class="kicker">곧 지나감</div>
+    <ol id="listF" class="list soonlist"></ol>
   </section>
 
-  <section class="soon">
-    <h2>곧 지나감</h2>
-    <ol id="listF" class="list"></ol>
+  <section class="windows">
+    <div class="win L" id="colL">
+      <h2>◀ 왼쪽 창</h2>
+      <ol id="listL" class="list"></ol>
+      <button class="btn shoot" type="button" data-shoot="L">📷 왼쪽 찍기</button>
+    </div>
+    <div class="win R" id="colR">
+      <h2>오른쪽 창 ▶</h2>
+      <ol id="listR" class="list"></ol>
+      <button class="btn shoot" type="button" data-shoot="R">오른쪽 찍기 📷</button>
+    </div>
   </section>
 
-  <section class="mapbox">
+  <section class="card mapbox">
+    <h2>창밖 레이더</h2>
     <canvas id="map" width="600" height="600" aria-label="진행 방향을 위로 한 선 지도"></canvas>
     <div class="legend"><span class="dotL"></span>왼쪽 <span class="dotR"></span>오른쪽 · 위 = 진행 방향 · 원 = 보이는 거리</div>
   </section>
 
-  <section class="tools">
-    <h2>자료·기록</h2>
+  <section class="card journey">
+    <div class="head"><h2>내 여정</h2><span class="note" id="jCount"></span></div>
+    <p class="lede">지나온 길을 한 줄로 폈습니다. 가운데 선이 내가 간 길, 왼쪽·오른쪽은 그 창으로 본 것입니다.</p>
+    <div id="strip" class="strip"></div>
+  </section>
+
+  <section class="card stories">
+    <h2>이야기 둘러보기</h2>
+    <p class="lede">가기 전에 미리 읽어 두면, 창밖이 다르게 보입니다.</p>
+    <div id="browse"></div>
+  </section>
+
+  <details class="card tools">
+    <summary>도구 · 시험</summary>
+    <div class="row">
+      <button id="demoKyushu" class="btn">🗾 규슈 이야기 길(가상 주행)</button>
+      <button id="demo" class="btn">🧪 시험 주행(가짜 점)</button>
+    </div>
     <div class="row">
       <button id="addHere" class="btn">📍 지금 자리를 점으로</button>
       <button id="addText" class="btn">✏️ 좌표로 점 넣기</button>
@@ -54,22 +79,45 @@
       <button id="saveTrack" class="btn">💾 궤적 내려받기</button>
       <label class="btn file">📂 궤적 다시 돌리기<input type="file" id="loadTrack" accept=".json,application/json"></label>
     </div>
-    <div class="row">
-      <button id="demo" class="btn">🧪 시험 주행(가짜 자료)</button>
-      <button id="clearMine" class="btn warn">내 점 모두 지우기</button>
-    </div>
+    <div class="row"><button id="clearMine" class="btn warn">내 점 모두 지우기</button></div>
     <p class="note" id="counts"></p>
-    <p class="note">위치·궤적·내 점은 이 기기 안에만 저장됩니다. 이 화면은 통신을 하지 않습니다.</p>
-  </section>
+    <p class="note">위치·궤적·사진·내 점은 이 기기 안에만 저장됩니다. 이 화면은 통신을 하지 않습니다.</p>
+  </details>
 </main>
 
-<dialog id="detail">
-  <h3 id="dTitle"></h3>
-  <p id="dMeta" class="note"></p>
-  <p id="dStory"></p>
-  <details id="dMoreBox"><summary>더보기</summary><p id="dMore"></p></details>
-  <p id="dSrc" class="note"></p>
-  <form method="dialog"><button class="btn">닫기</button></form>
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+
+<dialog id="place" class="sheet" aria-labelledby="pName"></dialog>
+
+<dialog id="shotDlg" class="sheet" aria-labelledby="shTitle">
+  <h3 id="shTitle">기록 남기기</h3>
+  <div class="shotprev"><img id="shImg" alt="찍은 사진"></div>
+  <div class="seg" role="group" aria-label="어느 쪽 창">
+    <button class="btn" type="button" data-side="L">◀ 왼쪽 창</button>
+    <button class="btn" type="button" data-side="R">오른쪽 창 ▶</button>
+  </div>
+  <label class="lab" for="shPlace">어디를 찍었나</label>
+  <select id="shPlace"></select>
+  <label class="lab" for="shNote">한 줄 이야기</label>
+  <textarea id="shNote" rows="3" maxlength="400" placeholder="지금 본 것, 떠오른 것을 한 줄로"></textarea>
+  <p class="note" id="shMeta"></p>
+  <div class="row end">
+    <button id="shCancel" class="btn" type="button">버리기</button>
+    <button id="shSave" class="btn primary" type="button">남기기</button>
+  </div>
+</dialog>
+
+<dialog id="viewer" class="sheet viewer" aria-labelledby="vTitle">
+  <img id="vImg" alt="">
+  <h3 id="vTitle"></h3>
+  <p id="vNote" class="story"></p>
+  <p id="vMeta" class="note"></p>
+  <div class="row end">
+    <button id="vDel" class="btn warn" type="button">지우기</button>
+    <button id="vShare" class="btn" type="button">📤 보내기</button>
+    <button id="vPlace" class="btn" type="button">장소 이야기</button>
+    <form method="dialog"><button class="btn">닫기</button></form>
+  </div>
 </dialog>
 
 <dialog id="settings" aria-labelledby="sTitle">
@@ -79,6 +127,9 @@
     <button class="btn" type="button" data-theme-set="light">☀️ 낮</button>
     <button class="btn" type="button" data-theme-set="dark">🌙 밤</button>
   </div>
+  <h4>내 기록</h4>
+  <p class="note" id="setRec"></p>
+  <div class="row"><button id="clearJournal" class="btn warn" type="button">사진·여정 모두 지우기</button></div>
   <h4>앱 주소 나눠 주기</h4>
   <p class="note">다른 폰 카메라로 아래 QR 을 비추면 어디지나가 열립니다. 연 뒤 「홈 화면에 추가」를 누르면 앱처럼 씁니다.</p>
   <div class="qrbox"><canvas id="qr" width="232" height="232" aria-label="어디지나 주소 QR 코드"></canvas></div>
@@ -93,6 +144,8 @@
 
 <script src="js/engine.js"></script>
 <script src="js/qr.js"></script>
+<script src="js/story.js"></script>
+<script src="js/journal.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

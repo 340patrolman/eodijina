@@ -22,3 +22,16 @@
 ## ADR-004 위치 보호 (확정)
 - 해외·기내: 통신 0. 국내 온라인 받기: 정확한 좌표 대신 넓은 칸(예: 약 10 km 격자) 단위로 그 칸 자료 전체를 받는다. 궤적은 기기 안에만 저장, 지우기 단추.
 - CSP 로 연결 주소를 묶음 받는 곳 한두 곳으로 제한.
+
+## ADR-005 내 기록(사진·한 줄 이야기)은 기기 안에만 (확정 2026-12-09)
+- 찍기 = 「📷 왼쪽 찍기 / 오른쪽 찍기」 단추. 어느 쪽 창인지는 사람이 고른다(폰 카메라 방향은 믿을 수 없고 나침반도 안 쓴다 — ADR-002).
+- 사진은 긴 변 1600px JPEG 로 다시 그려 저장 → 원본의 EXIF(GPS 좌표·기종)가 빠진다. 위치는 따로 소수 5자리(약 1 m)로 기록에만 둔다.
+- 저장 = IndexedDB `eodijina/shots`. 지나간 이야기 장소 = localStorage `eodi_pass`(같은 장소 6시간에 한 번 · 실제 GPS 일 때만).
+- 화면에 띄우려고 CSP `img-src` 에 `blob:` 를 더한다(기기 안 주소 · 새 도메인 아님). 연결(connect-src)은 그대로 'self'.
+- 보내기는 폰 공유 창(navigator.share)으로만 — 보내는 파일도 EXIF 없는 사본.
+
+## ADR-006 장소 자료 꼴 · 출처 (확정 2026-12-09)
+- `data/places.json` = places[] (id·name·local·kind·region·lat·lon·size·hook·terrain·timeline[{y,t}]·now·check·src[{t,u}]·chain) + chains[] (id·title·sub·intro·places[]).
+- 좌표 = Wikidata. **Wikidata 본 이름공간 자료는 CC0 — 2026-12-09 Wikidata:Licensing 원문 확인**(ADR-003 의 「1차 확인 미완」 해소).
+- 글 = 정부·공공 기관 자료(일본 국토교통성·관광청 다언어 해설, 일본정부관광국 JNTO, 후쿠오카현·시 자료)를 읽고 새로 쓴다. 옮기지 않는다. 출처마다 링크. 출처끼리 다르면 `check` 칸에 적는다. 확인 못 한 경위(예: 조선 도공이 일본에 오게 된 경위)는 넣지 않고 `check` 에 「미확인」으로 남긴다.
+- `tools/check_places.py` 가 꼴·출처·이야기 줄 짝·장소 사이 거리(정의식)를 점검한다. 자료를 고치면 커밋 전에 돌린다.
