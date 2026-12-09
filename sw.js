@@ -1,6 +1,6 @@
 /* 어디지나 서비스워커 — 앱 껍데기를 기기에 두어 통신 없이 열리게 한다. 판을 올리면 CACHE 이름을 바꾼다. */
-var CACHE = 'eodijina-v0.1.0';
-var SHELL = ['./', 'index.html', 'css/app.css', 'js/engine.js', 'js/app.js', 'manifest.json', 'icons/icon.svg'];
+var CACHE = 'eodijina-v0.2.0';
+var SHELL = ['./', 'index.html', 'css/app.css', 'js/theme.js', 'js/engine.js', 'js/qr.js', 'js/app.js', 'manifest.json', 'icons/icon.svg'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

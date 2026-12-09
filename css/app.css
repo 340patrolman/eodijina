@@ -3,12 +3,19 @@
   --L: #4db3ff; --R: #ffb347; --accent: #3ddc97; --warn: #ff6b6b;
   color-scheme: dark;
 }
+/* v0.2.0 낮 화면 — 같은 변수만 바꾼다(밤이 처음 값) */
+:root[data-theme="light"] {
+  --bg: #f4f6f9; --panel: #ffffff; --line: #d6dde5; --text: #141a21; --dim: #5a6675;
+  --L: #0a72c4; --R: #b85e00; --accent: #13945f; --warn: #d63a3a;
+  color-scheme: light;
+}
+:root[data-theme="light"] .btn.primary { color: #fff; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text);
   font: 17px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; }
 .top { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; align-items: center;
   padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top)); background: var(--bg); border-bottom: 1px solid var(--line); }
-.brand { font-weight: 700; font-size: 19px; flex: 1; }
+.brand { font-weight: 700; font-size: 19px; flex: 1; white-space: nowrap; min-width: 0; }
 .ver { font-weight: 400; font-size: 12px; color: var(--dim); }
 select, .btn { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line);
   border-radius: 10px; padding: 8px 12px; min-height: 44px; }
@@ -16,6 +23,15 @@ select, .btn { font: inherit; color: var(--text); background: var(--panel); bord
 .btn.primary { background: var(--accent); color: #062014; border-color: var(--accent); font-weight: 700; }
 .btn.primary.on { background: var(--warn); border-color: var(--warn); color: #fff; }
 .btn.warn { color: var(--warn); }
+.btn.icon { min-width: 44px; padding: 8px 0; font-size: 19px; line-height: 1; }
+.seg { display: flex; gap: 8px; }
+.seg .btn { flex: 1; }
+.seg .btn.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+dialog h4 { margin: 14px 0 6px; font-size: 15px; color: var(--dim); font-weight: 600; }
+.qrbox { display: flex; justify-content: center; margin: 10px 0 6px; }
+#qr { width: 232px; height: 232px; background: #fff; border-radius: 10px; image-rendering: pixelated; }
+.url { text-align: center; font-size: 15px; word-break: break-all; margin: 4px 0 10px; user-select: all; }
+@media (max-width: 400px) { .ver { display: none; } .top { gap: 6px; padding-left: 10px; padding-right: 10px; } .top select, .top .btn { padding-left: 8px; padding-right: 8px; } .top .btn.icon { padding: 8px 0; min-width: 42px; } }
 .btn.file { display: inline-flex; align-items: center; }
 .btn.file input { display: none; }
 .status { padding: 8px 12px; color: var(--dim); font-size: 15px; border-bottom: 1px solid var(--line); }
