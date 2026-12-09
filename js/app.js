@@ -1,7 +1,7 @@
 /* 어디지나 화면 — 계산은 engine.js(Eodi), 여기는 GPS·목록·선 지도·저장만. */
 (function () {
   'use strict';
-  var VERSION = 'v0.1.0';
+  var VERSION = 'v0.2.0';
   var E = window.Eodi;
   var $ = function (id) { return document.getElementById(id); };
   var K_MINE = 'eodi_mine', K_TRACK = 'eodi_track', K_MODE = 'eodi_mode';
@@ -98,7 +98,7 @@
     var radM = E.visibleKm(S.mode, 'mid', altFor()) * 1000 || 5000;
     var sc = (size * 0.55) / radM;
     var css = getComputedStyle(document.documentElement);
-    var cL = css.getPropertyValue('--L').trim(), cR = css.getPropertyValue('--R').trim(), cLine = css.getPropertyValue('--line').trim(), cDim = css.getPropertyValue('--dim').trim();
+    var cL = css.getPropertyValue('--L').trim(), cR = css.getPropertyValue('--R').trim(), cLine = css.getPropertyValue('--line').trim(), cDim = css.getPropertyValue('--dim').trim(), cText = css.getPropertyValue('--text').trim(), cAcc = css.getPropertyValue('--accent').trim();   /* v0.2.0 낮·밤 둘 다 변수에서 */
     g.strokeStyle = cLine; g.lineWidth = 1;
     [0.5, 1].forEach(function (f) { g.beginPath(); g.arc(cx, cy, radM * f * sc, 0, Math.PI * 2); g.stroke(); });
     g.fillStyle = cDim; g.font = '12px system-ui'; g.fillText(fmtDist(radM), cx + 4, cy - radM * sc + 14);
@@ -119,11 +119,11 @@
         r[k].forEach(function (it) {
           var q = xy(it.poi); var col = (k === 'L' || (k !== 'R' && it.upSide === 'L')) ? cL : cR;
           g.fillStyle = col; g.beginPath(); g.arc(q[0], q[1], it.poi.size === 'big' ? 7 : 5, 0, Math.PI * 2); g.fill();
-          g.fillStyle = '#eef2f6'; g.font = '13px system-ui'; g.fillText(it.poi.name, q[0] + 9, q[1] + 4);
+          g.fillStyle = cText; g.font = '13px system-ui'; g.fillText(it.poi.name, q[0] + 9, q[1] + 4);
         });
       });
     }
-    g.fillStyle = '#3ddc97'; g.beginPath(); g.moveTo(cx, cy - 12); g.lineTo(cx - 8, cy + 9); g.lineTo(cx, cy + 4); g.lineTo(cx + 8, cy + 9); g.closePath(); g.fill();
+    g.fillStyle = cAcc; g.beginPath(); g.moveTo(cx, cy - 12); g.lineTo(cx - 8, cy + 9); g.lineTo(cx, cy + 4); g.lineTo(cx + 8, cy + 9); g.closePath(); g.fill();
   }
 
   // ── 시작·멈춤 ──
@@ -237,6 +237,29 @@
   $('demo').addEventListener('click', demo);
   $('clearMine').addEventListener('click', function () { if (confirm('내 점 ' + S.mine.length + '개를 지울까요? 되돌릴 수 없습니다.')) { S.mine = []; saveJSON(K_MINE, S.mine); counts(); } });
   window.addEventListener('resize', function () { drawMap(S.tracker.state(), null); });
+
+  // ── v0.2.0 낮·밤 · 설정(앱 주소 QR) ──
+  var APP_URL = 'https://340patrolman.github.io/eodijina/';   // 공개 배포 주소 고정(시험 서버에서 열어도 QR 은 이 주소)
+  function themeUi() {
+    var t = window.EodiTheme ? EodiTheme.get() : 'dark', b = $('themeBtn'), to = t === 'light' ? '밤 화면으로' : '낮 화면으로';
+    b.textContent = t === 'light' ? '🌙' : '☀️'; b.setAttribute('aria-label', to); b.title = to;
+    [].forEach.call(document.querySelectorAll('[data-theme-set]'), function (x) { x.classList.toggle('on', x.getAttribute('data-theme-set') === t); x.setAttribute('aria-pressed', String(x.getAttribute('data-theme-set') === t)); });
+  }
+  $('themeBtn').addEventListener('click', function () { if (window.EodiTheme) EodiTheme.toggle(); });
+  [].forEach.call(document.querySelectorAll('[data-theme-set]'), function (x) { x.addEventListener('click', function () { if (window.EodiTheme) EodiTheme.set(x.getAttribute('data-theme-set')); }); });
+  document.addEventListener('eodi-theme', function () { themeUi(); drawMap(S.tracker.state(), null); });
+  themeUi();
+  $('setBtn').addEventListener('click', function () {
+    $('appUrl').textContent = APP_URL; $('setVer').textContent = '어디지나 ' + VERSION;
+    if (!(window.EodiQR && EodiQR.draw($('qr'), APP_URL, 232))) $('appUrl').textContent = APP_URL + ' (QR 을 그리지 못했습니다)';
+    $('shareUrl').hidden = !navigator.share; themeUi(); $('settings').showModal();
+  });
+  $('copyUrl').addEventListener('click', function () {
+    var done = function () { $('copyUrl').textContent = '✔ 복사했습니다'; setTimeout(function () { $('copyUrl').textContent = '📋 주소 복사'; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(APP_URL).then(done, function () { prompt('주소를 길게 눌러 복사하세요', APP_URL); });
+    else prompt('주소를 길게 눌러 복사하세요', APP_URL);
+  });
+  $('shareUrl').addEventListener('click', function () { if (navigator.share) navigator.share({ title: '어디지나', text: '이동 중 왼쪽·오른쪽 창밖 안내', url: APP_URL }).catch(function () {}); });
 
   counts(); drawMap(null, null);
   fillList('listL', [], false); fillList('listR', [], false); fillList('listF', [], true);

@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/app.css">
+<script src="js/theme.js"></script>
 </head>
 <body>
 <header class="top">
@@ -20,6 +21,8 @@
     <option value="plane">✈️ 비행기</option>
   </select>
   <button id="go" class="btn primary">시작</button>
+  <button id="themeBtn" class="btn icon" type="button" aria-label="낮 화면으로" title="낮 화면으로">☀️</button>
+  <button id="setBtn" class="btn icon" type="button" aria-label="설정" title="설정">⚙️</button>
 </header>
 
 <div class="status" id="status">멈춤 · 「시작」을 누르면 GPS 로 진행 방향을 잡습니다</div>
@@ -69,7 +72,27 @@
   <form method="dialog"><button class="btn">닫기</button></form>
 </dialog>
 
+<dialog id="settings" aria-labelledby="sTitle">
+  <h3 id="sTitle">설정</h3>
+  <h4>화면</h4>
+  <div class="seg" role="group" aria-label="낮·밤">
+    <button class="btn" type="button" data-theme-set="light">☀️ 낮</button>
+    <button class="btn" type="button" data-theme-set="dark">🌙 밤</button>
+  </div>
+  <h4>앱 주소 나눠 주기</h4>
+  <p class="note">다른 폰 카메라로 아래 QR 을 비추면 어디지나가 열립니다. 연 뒤 「홈 화면에 추가」를 누르면 앱처럼 씁니다.</p>
+  <div class="qrbox"><canvas id="qr" width="232" height="232" aria-label="어디지나 주소 QR 코드"></canvas></div>
+  <p class="url" id="appUrl"></p>
+  <div class="row">
+    <button id="copyUrl" class="btn" type="button">📋 주소 복사</button>
+    <button id="shareUrl" class="btn" type="button">📤 보내기</button>
+  </div>
+  <p class="note" id="setVer"></p>
+  <form method="dialog"><button class="btn">닫기</button></form>
+</dialog>
+
 <script src="js/engine.js"></script>
+<script src="js/qr.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
